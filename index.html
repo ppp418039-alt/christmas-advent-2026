@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12 月倒數日曆 🎄</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102b35;color:#fff4dc;font-family:system-ui,sans-serif;text-align:center}
+header{padding:35px 15px 20px;background:linear-gradient(#173d43,#102b35)}
+h1{font-size:30px;margin:8px}
+.subtitle{color:#f5d99b}
+.village{font-size:42px;letter-spacing:5px;margin:20px 0}
+main{max-width:650px;margin:auto;padding:15px}
+.calendar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.day{background:#f3dfb9;color:#24413c;border:3px solid #c49b5a;border-radius:12px;min-height:82px;padding:10px 3px;font-weight:bold;cursor:pointer;box-shadow:0 4px #997344}
+.day span{display:block;font-size:23px;margin-bottom:4px}
+.day.locked{opacity:.48;cursor:not-allowed}
+.day.special{background:#e9a7a0}
+.panel{display:none;background:#fff4dc;color:#29443e;border-radius:18px;padding:22px;margin:20px 0;text-align:left}
+.panel h2{text-align:center}
+textarea{width:100%;min-height:100px;padding:12px;border:1px solid #b9aa8e;border-radius:10px;font:inherit}
+button{background:#b94f4b;color:white;border:0;border-radius:10px;padding:12px 20px;font-size:16px;margin-top:12px}
+input{max-width:100%}
+footer{padding:30px;color:#d9c69e;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<div class="village">❄️ 🎄 🏠 🎁</div>
+<h1>12 月倒數日曆</h1>
+<div class="subtitle">31 天，收藏我們的冬日小故事</div>
+<p>2026 · Merry Christmas</p>
+</header>
+<main>
+<p>每天打開一扇小門，看看今天藏著什麼驚喜 ✨</p>
+<div class="calendar" id="calendar"></div>
+<section class="panel" id="panel">
+<h2 id="dayTitle"></h2>
+<p id="dayContent"></p>
+<label for="diary">今天想留下什麼回憶？</label>
+<textarea id="diary" placeholder="寫下今天的心情、答案或想說的話……"></textarea>
+<div id="photoArea">
+<p>📷 留下一張今天的照片</p>
+<input type="file" id="photo" accept="image/*">
+</div>
+<button onclick="saveEntry()">暫存這份回憶</button>
+<p id="notice"></p>
+</section>
+</main>
+<footer>Made with love · 2026 Christmas</footer>
+<script>
+const special={
+8:"家具要到家裡囉！你最期待新家的哪個部分？希望未來的生活有哪些小習慣？也可以留下新家的照片。",
+20:"今天是兩家人一起吃飯的日子！記錄今天的心情、最難忘或有趣的瞬間，也可以放上一張合照。",
+25:"今天一起去老井吃飯吧！記得拍下今天的餐點或合照。🎄 這 31 份禮物，都是雅婷偷偷準備給宏文的。",
+26:"今天要去玩密室逃脫和逛展覽！哪個環節最有趣？有沒有印象深刻的瞬間？用一句話記錄今天吧！"
+};
+const messages=[
+"歡迎來到十二月的小驚喜！每天都有一扇小門等你打開。",
+"今天想告訴你：有你在的日子，平凡也很可愛。",
+"如果我們是一種天氣，你覺得會是哪一種？為什麼？",
+"寫下三件你最喜歡我們一起做的事。",
+"今日任務：給對方一個大大的擁抱！",
+"回想一個最近讓你覺得很幸福的時刻。",
+"今日兌換券：一個指定的抱抱，不限時間。",
+"新家的第一頁，寫下你對我們未來生活的期待。",
+"最近最開心的一件小事是什麼？",
+"希望我們一直保有一起期待小事物的心情。",
+"你比較喜歡一起出門，還是在家耍廢？",
+"寫下一個想到就會笑的共同回憶。",
+"今日兌換券：指定一份想吃的小點心！",
+"你覺得我最可愛的習慣是什麼？",
+"想像一下，三年後的我們正在做什麼？",
+"挑一張照片，猜猜當時我們在想什麼。",
+"今日任務：說一句平常不常說的稱讚。",
+"如果我們有心電感應，你覺得我現在想吃什麼？",
+"安排一個你想和我一起完成的小約會。",
+"今天是兩家人一起吃飯的日子！",
+"謝謝你最近做的一件小事，寫下來吧。",
+"拍一張今天覺得最有冬天感的照片。",
+"今日兌換券：一次由你決定的約會。",
+"猜猜聖誕節會有什麼驚喜？",
+"老井晚餐！上傳今天的照片，留下這份回憶。",
+"密室逃脫和展覽，今天最喜歡哪個部分？",
+"今天一起做一件簡單又開心的小事吧！",
+"如果可以一起旅行，你最想去哪裡？",
+"寫下一個想和對方一起實現的約定。",
+"今年和我在一起，最珍貴的一個瞬間是？",
+"謝謝你陪我走過這一年。把十二月最喜歡的回憶留下來吧！"
+];
+let selected=0;
+const today=new Date();
+const isDecember2026=today.getFullYear()===2026&&today.getMonth()===11;
+const maxDay=isDecember2026?today.getDate():0;
+const calendar=document.getElementById("calendar");
+for(let i=1;i<=31;i++){
+ const b=document.createElement("button");
+ b.className="day"+(i>maxDay?" locked":"")+(special[i]?" special":"");
+ b.innerHTML="<span>"+(i>maxDay?"🔒":"🎁")+"</span>12/"+i;
+ b.disabled=i>maxDay;
+ b.onclick=()=>openDay(i);
+ calendar.appendChild(b);
+}
+function openDay(day){
+ selected=day;
+ document.getElementById("panel").style.display="block";
+ document.getElementById("dayTitle").textContent="🎄 12 月 "+day+" 日";
+ document.getElementById("dayContent").textContent=special[day]||messages[day-1];
+ document.getElementById("diary").value=localStorage.getItem("diary-"+day)||"";
+ document.getElementById("photo").value="";
+ document.getElementById("notice").textContent="";
+ document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+}
+function saveEntry(){
+ localStorage.setItem("diary-"+selected,document.getElementById("diary").value);
+ document.getElementById("notice").textContent="已暫存在這台手機裡 ❤️";
+}
+</script>
+</body>
+</html>
