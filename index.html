@@ -172,12 +172,12 @@ async function updatePassword(){
   showAuth("新密碼至少需要 6 位");
   return;
  }
- const {error}=await supabase.auth.updateUser({password});
+const {error}=await supabaseClient.auth.updateUser({password});
  if(error){
   showAuth("密碼更新失敗："+error.message);
  }else{
   showAuth("密碼更新成功！請重新登入 ❤️");
-  await supabase.auth.signOut();
+ await supabaseClient.auth.signOut();
  }
 }
 
@@ -185,7 +185,7 @@ async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  if(!email||!password){showAuth("請輸入電子信箱和密碼");return;}
- const {error}=await supabase.auth.signUp({email,password});
+ const {error}=await supabaseClient.auth.signUp({email,password});
  if(error){showAuth(error.message);return;}
  showAuth("註冊成功！請查看電子郵件完成驗證，再回來登入。");
 }
@@ -194,18 +194,18 @@ async function signIn(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  if(!email||!password){showAuth("請輸入電子信箱和密碼");return;}
- const {error}=await supabase.auth.signInWithPassword({email,password});
+const {error}=await supabaseClient.auth.signInWithPassword({email,password});
  if(error){showAuth(error.message);return;}
  await checkUser();
 }
 
 async function signOut(){
- await supabase.auth.signOut();
+await supabaseClient.auth.signOut();
  location.reload();
 }
 
 async function checkUser(){
- const {data}=await supabase.auth.getUser();
+const {data}=await supabaseClient.auth.getUser();
  currentUser=data.user;
  if(!currentUser)return;
 
@@ -314,7 +314,7 @@ async function saveEntry(){
   updated_at:new Date().toISOString()
  };
 
- const {error}=await supabase
+ const {error}=await supabaseClient
   .from("memories")
   .upsert(record,{onConflict:"day"});
 
