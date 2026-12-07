@@ -164,7 +164,8 @@ async function sendRecovery(){
   showAuth("密碼重設信已寄出，請查看 Gmail ❤️");
  }
 }
-
+window.sendRecovery = sendRecovery;
+window.updatePassword = updatePassword;
 async function updatePassword(){
  const password=document.getElementById("newPassword").value;
  if(password.length<6){
