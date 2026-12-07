@@ -107,6 +107,7 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let currentUser = null;
+let isRecovering = window.location.hash.includes("type=recovery");
 let selectedDay = null;
 let currentPhotoPath = null;
 let isYating = false;
@@ -168,16 +169,22 @@ window.sendRecovery = sendRecovery;
 window.updatePassword = updatePassword;
 async function updatePassword(){
  const password=document.getElementById("newPassword").value;
+
  if(password.length<6){
   showAuth("新密碼至少需要 6 位");
   return;
  }
-const {error}=await supabaseClient.auth.updateUser({password});
+
+ const {error}=await supabaseClient.auth.updateUser({password});
+
  if(error){
   showAuth("密碼更新失敗："+error.message);
  }else{
-  showAuth("密碼更新成功！請重新登入 ❤️");
- await supabaseClient.auth.signOut();
+  await supabaseClient.auth.signOut();
+  isRecovering=false;
+  document.getElementById("recoveryBox").style.display="none";
+  document.getElementById("authBox").style.display="block";
+  showAuth("密碼更新成功！請使用新密碼重新登入 ❤️");
  }
 }
 
@@ -205,7 +212,10 @@ await supabaseClient.auth.signOut();
 }
 
 async function checkUser(){
-const {data}=await supabaseClient.auth.getUser();
+
+ if(isRecovering)return;
+
+ const {data}=await supabaseClient.auth.getUser();
  currentUser=data.user;
  if(!currentUser)return;
 
@@ -328,15 +338,19 @@ async function saveEntry(){
 }
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
+
  if(event==="PASSWORD_RECOVERY"){
+  isRecovering=true;
   document.getElementById("authBox").style.display="block";
   document.getElementById("app").style.display="none";
   document.getElementById("recoveryBox").style.display="block";
   document.getElementById("authNotice").textContent="請設定新密碼 ❤️";
  }
- if(event==="SIGNED_IN"&&session){
+
+ if(event==="SIGNED_IN"&&session&&!isRecovering){
   checkUser();
  }
+
 });
 checkUser();
 
