@@ -96,7 +96,7 @@ button:disabled{opacity:.5}
 </div>
 
 <script>
-const SUPABASE_URL = "https://wzmsbaevwbzzkixoufke.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://wzmsbaevwbzzkixoufke.supabase.co";
 const SUPABASE_KEY = "sb_publishable_p0TRyOH9lRk3GXwjBRjjKg_qeQk0DhD";
 
 const YATING_UID = "ef5ea15f-eb84-4014-aff8-d706f5d8207e";
@@ -327,7 +327,7 @@ async function saveEntry(){
  if(currentPhotoPath)await showPhoto(currentPhotoPath);
 }
 
-supabase.auth.onAuthStateChange((event,session)=>{
+supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY"){
   document.getElementById("authBox").style.display="block";
   document.getElementById("app").style.display="none";
