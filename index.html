@@ -101,7 +101,7 @@ const SUPABASE_KEY = "sb_publishable_p0TRyOH9lRk3GXwjBRjjKg_qeQk0DhD";
 
 const YATING_UID = "ef5ea15f-eb84-4014-aff8-d706f5d8207e";
 
-const supabase = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY
 );
@@ -155,7 +155,7 @@ async function sendRecovery(){
   showAuth("請先輸入 Gmail 電子信箱");
   return;
  }
- const {error}=await supabase.auth.resetPasswordForEmail(email,{
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
   redirectTo:"https://ppp418039-alt.github.io/christmas-advent-2026/"
  });
  if(error){
@@ -248,7 +248,7 @@ async function openDay(day){
  document.getElementById("photo").disabled=isYating;
  document.getElementById("saveButton").style.display=isYating?"none":"block";
 
- const {data,error}=await supabase
+const {data,error}=await supabaseClient
   .from("memories")
   .select("*")
   .eq("day",day)
@@ -272,7 +272,7 @@ async function openDay(day){
 }
 
 async function showPhoto(path){
- const {data,error}=await supabase.storage
+ const {data,error}=await supabaseClient.storage
   .from("memory-photos")
   .createSignedUrl(path,3600);
 
@@ -296,7 +296,7 @@ async function saveEntry(){
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const path=currentUser.id+"/"+selectedDay+"-"+Date.now()+"-"+safeName;
 
-  const {error:uploadError}=await supabase.storage
+  const {error:uploadError}=await supabaseClient.storage
    .from("memory-photos")
    .upload(path,file,{upsert:false});
 
@@ -339,24 +339,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
  }
 });
 checkUser();
- window.sendRecovery = async function(){
- const email=document.getElementById("email").value.trim();
 
- if(!email){
-  document.getElementById("authNotice").textContent="請先輸入 Gmail 電子信箱";
-  return;
- }
-
- const {error}=await supabase.auth.resetPasswordForEmail(email,{
-  redirectTo:"https://ppp418039-alt.github.io/christmas-advent-2026/"
- });
-
- if(error){
-  document.getElementById("authNotice").textContent=error.message;
- }else{
-  document.getElementById("authNotice").textContent="密碼重設信已寄出，請查看 Gmail ❤️";
- }
-};
 </script>
 </body>
 </html>
