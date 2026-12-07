@@ -339,6 +339,24 @@ supabase.auth.onAuthStateChange((event,session)=>{
  }
 });
 checkUser();
+ window.sendRecovery = async function(){
+ const email=document.getElementById("email").value.trim();
+
+ if(!email){
+  document.getElementById("authNotice").textContent="請先輸入 Gmail 電子信箱";
+  return;
+ }
+
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{
+  redirectTo:"https://ppp418039-alt.github.io/christmas-advent-2026/"
+ });
+
+ if(error){
+  document.getElementById("authNotice").textContent=error.message;
+ }else{
+  document.getElementById("authNotice").textContent="密碼重設信已寄出，請查看 Gmail ❤️";
+ }
+};
 </script>
 </body>
 </html>
